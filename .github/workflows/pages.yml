@@ -1,0 +1,64 @@
+# Builds dist/index.html, tests it end to end in headless Chromium, and publishes it to
+# GitHub Pages. Pull requests are built and tested but not deployed.
+# One-time setup: repository Settings → Pages → Build and deployment → Source: "GitHub Actions".
+name: Test and deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Least privilege by default; only the deploy job may write to Pages.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          # 26: the e2e test uses Uint8Array.prototype.toBase64 (Node 25+).
+          node-version: 26
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install headless Chromium for the e2e test
+        run: npx playwright-core install --with-deps chromium-headless-shell
+
+      # Type-checks, builds the single self-contained dist/index.html, then tests it.
+      - run: npm run test:e2e
+
+      - name: Check the build is a single file
+        run: |
+          ls -la dist
+          test "$(ls dist)" = "index.html"
+          sha256sum dist/index.html
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    # One deployment at a time; don't cancel one that's already publishing.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

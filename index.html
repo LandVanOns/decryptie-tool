@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Versleuteld bestand openen</title>
+  <link rel="icon" href="/src/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+
+<body>
+  <h1>Versleuteld bestand en wachtwoord ontvangen?</h1>
+  <p class="lead">Die kan je hier openen: kies het bestand, vul het wachtwoord in dat je hebt gekregen en download het
+    resultaat.</p>
+  <p class="notice">
+    <strong>Privé.</strong> Je bestand en wachtwoord verlaten dit apparaat niet: alles wordt in je browser
+    ontsleuteld en er wordt niets geüpload. (Wil je dat controleren? Open de ontwikkelaarstools van je browser
+    en kijk op het tabblad Netwerk terwijl je de pagina gebruikt.)
+  </p>
+  <p class="muted">
+    Werkt met bestanden die met een wachtwoord zijn versleuteld met
+    <a href="https://age-encryption.org" target="_blank" rel="noopener noreferrer">age</a> (meestal eindigend op
+    <code>.age</code>).
+    Bestanden die voor een age-sleutel zijn versleuteld in plaats van met een wachtwoord, kun je hier niet openen.
+  </p>
+
+  <fieldset>
+    <legend>1. Het versleutelde bestand</legend>
+    <label><input type="radio" name="source" value="file" checked> Bestand kiezen</label>
+    <label><input type="radio" name="source" value="text"> Tekst plakken</label>
+    <label><input type="radio" name="source" value="link" disabled id="srcLink"> Uit de link die je hebt geopend</label>
+    <div id="in-text" class="hidden"><textarea id="text" spellcheck="false" autocomplete="off"
+        placeholder="Plak hier tekst die begint met -----BEGIN AGE ENCRYPTED FILE-----"></textarea></div>
+    <div id="in-file"><input type="file" id="file"></div>
+    <div id="in-link" class="hidden muted"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>2. Het wachtwoord</legend>
+    <input type="password" id="pass" autocomplete="off" spellcheck="false">
+  </fieldset>
+
+  <button id="go">Bestand openen</button>
+  <div id="status"></div>
+
+  <div id="out" class="hidden">
+    <p><a id="download" class="download" href="#">Downloaden</a></p>
+    <details id="preview" class="hidden">
+      <summary>Inhoud bekijken</summary>
+      <textarea id="outText" spellcheck="false" readonly></textarea>
+      <p><button id="copy" type="button">Kopiëren</button></p>
+    </details>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>
